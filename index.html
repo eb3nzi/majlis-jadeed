@@ -1,0 +1,57 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مجلس جدي • الميزانية</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:24px;background:#f7f5ef;color:#28251f;font:16px/1.65 system-ui,Tahoma,sans-serif}header,.flex,article,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}h1,h2,p{margin:0}h1{font-size:32px}h1 span{color:#be502e}small,.muted{color:#706c61;font-size:14px}button,input,select{font:inherit;border-radius:11px;padding:10px 14px;color:inherit;border:1px solid #dad6ca;background:white;min-width:0}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.94)}.primary{background:#ae4326;color:white;border:none}section{margin:20px 0;border-radius:22px;padding:24px;background:white}#hero{background:#173e35;color:#fffaf0;position:relative;overflow:hidden}#hero:after{content:'';position:absolute;left:-34px;top:-90px;width:210px;height:210px;border:25px double #ffffff0d;transform:rotate(45deg);pointer-events:none}#balance{font-size:clamp(32px,6vw,54px);line-height:1.4;letter-spacing:-1px}#hero button{background:transparent;color:white;border-color:#ffffff50;font-size:14px}#hero small{color:#d6e3d9}#hero.bad{background:#842e20}#track{background:#ffffff30;height:10px;border-radius:10px;margin:16px 0 12px;overflow:hidden}#bar{height:100%;background:#eec18c;transition:width .25s}.cols{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;align-items:start}.cols section{margin:0}h2{font-size:21px;margin-bottom:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-size:14px;font-weight:600;display:block}input,select{width:100%;font-size:16px;font-weight:400;margin-top:5px;background:#fcfbf8}input[inputmode]{direction:ltr;text-align:right}.wide{grid-column:1/-1}.preview{background:#f5f2eb;border-radius:13px;padding:14px;margin:18px 0}.preview b{color:#94391e}.grow{flex:1}article{padding:15px 0;border-top:1px solid #eee9de;overflow-wrap:anywhere}article button{font-size:13px;padding:6px 9px}article strong{white-space:nowrap}article small{display:block}nav{margin-top:18px;justify-content:start;flex-wrap:wrap}nav button{font-size:14px}#remove{color:#aa341a}#warning{color:#a1341a;font-size:14px}dialog{border:none;border-radius:20px;padding:26px;width:min(90%,390px)}dialog::backdrop{background:#13291f80}footer{padding:18px 0}dialog .flex{margin-top:20px}[hidden]{display:none!important}
+@media(max-width:790px){body{padding:14px}.cols{grid-template-columns:1fr}section{padding:17px;border-radius:17px;margin:13px 0}h1{font-size:26px}#hero .flex{font-size:14px}article{font-size:15px}article small{font-size:12px}#hero button{padding:7px 9px}nav{gap:6px}nav button{padding:9px}#form{scroll-margin-top:10px}}
+@media print{button,nav,#form,footer,header small{display:none}.cols{display:block}#hero{color:black!important;background:white!important}#hero small{color:black}article{break-inside:avoid;padding:6px}body{padding:0}section{margin:0;padding:10px}}
+</style>
+<header><h1>مجلس جدي<span>.</span></h1><small>حاسبة التجهيز</small></header>
+<section id="hero" aria-live="polite"><div class="flex"><span id="caption">المتبقي من الميزانية</span><button id="budgetBtn">تعديل الميزانية</button></div>
+<b id="balance"></b> ريال
+<div id="track"><div id="bar"></div></div><div class="flex"><div>التكلفة <b id="spent"></b></div><small id="percent"></small><div>الميزانية <b id="limit"></b></div></div></section>
+<div class="cols"><section id="form"><h2 id="title">إضافة بند</h2>
+<form id="entry"><div class="grid">
+<label class="wide">اسم البند<input id="item" maxlength="90" placeholder="مثال، بلاط المجلس" required></label>
+<label class="wide">طريقة الحساب<select id="unit"><option>متر مربع</option><option>متر طولي</option><option>حبة</option><option>مبلغ مقطوع</option></select></label>
+<label id="ll">الطول (م)<input id="len" inputmode="decimal" placeholder="10"></label>
+<label id="ww">العرض (م)<input id="wid" inputmode="decimal" placeholder="10"></label>
+<label id="qq">العدد<input id="qty" inputmode="numeric" value="1"></label>
+<label id="pp"><span id="priceLabel"></span><input id="price" inputmode="decimal" placeholder="ريال"></label>
+</div><p class="muted" id="help"></p>
+<div class="preview"><div class="flex"><span>تكلفة البند</span><b id="cost"></b></div><div class="flex"><span id="afterLabel">المتبقي بعد الحفظ</span><b id="after"></b></div><small id="formula"></small><p id="warning"></p></div>
+<div class="flex"><button class="primary grow" id="submit">إضافة للميزانية</button><button type="button" id="cancel" hidden>إلغاء</button><button type="button" id="remove" hidden>حذف</button></div></form></section>
+<section><h2>بنود المجلس</h2><div id="list"></div><p id="pending" class="muted"></p><nav><button id="backup">حفظ نسخة</button><button id="restore">استيراد نسخة</button><button onclick="window.print()">طباعة</button></nav><input type="file" hidden id="file" accept=".json"></section></div>
+<footer class="muted" id="status"></footer>
+<dialog id="editBudget"><form id="budgetForm"><label>الميزانية بالريال<input id="amount" inputmode="decimal" required></label><div class="flex"><button class="primary grow">حفظ</button><button type="button" onclick="this.closest('dialog').close()">إلغاء</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id),key='majlis-budget-52916';
+const unitNames=['م²','م','حبة','مقطوع'],fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:4}).format(n),money=n=>fmt(n/100)+' ريال';
+const parse=v=>{let s=String(v).trim().replace(/[٠-٩۰-۹]/g,c=>c.charCodeAt(0)%16).replace(/٬/g,'').replace(/[٫،]/g,'.');if(/^\d{1,3}(,\d{3})+$/.test(s))s=s.replaceAll(',','');else s=s.replace(',','.');return /^\d+(\.\d{1,4})?$/.test(s)?Number(s):NaN};
+const row=(name,u,p,l=1,w=1,q=1)=>({name,u,p,l,w,q});
+let data={budget:50000,rows:[row('الكنب مع الزوايا',1,440,33),row('الستائر بطبقتين',1,55,14),row('جبس بورد السقف',0,45,10,10),row('المكيفات',2,3000,1,1,2),...['الشيبورد والفواصل','الدهان ومعالجة الجدران','الدرايش','الأرضيات والسجاد','الكهرباء والإنارة','طاولات الضيافة','اللوحات والإكسسوارات','تمديدات المكيفات','النقل والتركيب'].map((s,i)=>row(s,i<4?0:i===5?2:3,null,null,null))]};
+function measure(r){return (r.u===0?r.l*r.w:r.u===1?r.l:1)*(r.u===3?1:r.q)}
+function cost(r){return r.p===null?0:Math.round(measure(r)*r.p*100+1e-7)}
+function valid(r){return typeof r.name==='string'&&r.name.trim()&&r.name.length<=90&&[0,1,2,3].includes(r.u)&&[r.l,r.w,r.q,r.p].every(v=>v===null||Number.isFinite(v)&&v>=0&&v<=1e9)&&(r.p===null||(Number.isInteger(r.q)&&r.q>0&&(r.u>1||r.l>0)&&(r.u!==0||r.w>0)&&Number.isSafeInteger(cost(r))&&cost(r)<1e14))}
+const ok=d=>Number.isFinite(d.budget)&&d.budget>0&&d.budget<=1e9&&Array.isArray(d.rows)&&d.rows.every(valid);
+let editing=-1,total=0;
+try{let d=JSON.parse(localStorage.getItem(key));if(d&&ok(d))data=d}catch{}
+function formula(r){if(r.p===null)return 'بانتظار السعر';let parts=r.u===0?[r.l,r.w]:r.u===1?[r.l]:[];if(r.u===2||r.u<2&&r.q>1)parts.push(r.q);return r.u===3?'مبلغ مقطوع':parts.concat(r.p).map(fmt).join(' × ')+'  ·  '+fmt(measure(r))+' '+unitNames[r.u]}
+function draw(){
+try{localStorage.setItem(key,JSON.stringify(data));$('status').textContent='الحفظ تلقائي في هذا المتصفح فقط. احفظ نسخة لنقل البيانات لجهاز آخر.'}catch{$('status').textContent='الحفظ التلقائي غير متاح. احفظ نسخة قبل الإغلاق.'}
+total=data.rows.reduce((a,r)=>a+cost(r),0);let b=Math.round(data.budget*100),left=b-total;
+$('hero').classList.toggle('bad',left<0);$('caption').textContent=left<0?'تجاوز الميزانية':'المتبقي من الميزانية';$('balance').textContent=fmt(Math.abs(left)/100);$('spent').textContent=fmt(total/100);$('limit').textContent=fmt(b/100);$('percent').textContent=fmt(Math.round(total/b*10000)/100)+'%';$('bar').style.width=Math.min(100,total/b*100)+'%';
+$('list').replaceChildren();data.rows.forEach((r,i)=>{let el=document.createElement('article');el.innerHTML='<div class="grow"><b></b><small></small></div><strong></strong><button></button>';el.querySelector('b').textContent=r.name;el.querySelector('small').textContent=formula(r);el.querySelector('strong').textContent=r.p===null?'':money(cost(r));let btn=el.querySelector('button');btn.textContent=r.p===null?'تسعير':'تعديل';btn.onclick=()=>edit(i);$('list').append(el)});$('pending').textContent='البنود غير المسعّرة لا تُخصم من الميزانية.';preview()}
+function read(){let u=$('unit').selectedIndex;return row($('item').value.trim(),u,$('price').value.trim()?parse($('price').value):null,u<2&&$('len').value.trim()?parse($('len').value):null,u===0&&$('wid').value.trim()?parse($('wid').value):null,u===3?1:parse($('qty').value))}
+function preview(){let r=read(),u=r.u;$('ll').hidden=u>1;$('ww').hidden=u!==0;$('qq').hidden=u===3;$('priceLabel').textContent=['سعر المتر المربع','سعر المتر الطولي','سعر الحبة','المبلغ بالريال'][u];$('help').textContent=['الطول × العرض × العدد × السعر','الطول × العدد × السعر','العدد × سعر الحبة','أدخل التكلفة الكاملة مرة واحدة'][u];
+let good=valid({...r,name:'x'}),left=Math.round(data.budget*100)-total+(editing<0?0:cost(data.rows[editing]))-cost(r);
+$('cost').textContent=good&&r.p!==null?money(cost(r)):'—';$('after').textContent=good?money(Math.abs(left)):'—';$('afterLabel').textContent=left<0?'التجاوز بعد الحفظ':'المتبقي بعد الحفظ';$('formula').textContent=good?formula(r):'';$('warning').textContent=!good?'تحقق من المقاسات والسعر والعدد الصحيح الموجب.':left<0?'هذا المجموع يتجاوز الميزانية.':''}
+function edit(i){editing=i;let r=data.rows[i]||row('',0,null,null,null);$('item').value=r.name;$('unit').selectedIndex=r.u;for(let [id,v] of [['len',r.l],['wid',r.w],['qty',r.q],['price',r.p]])$(id).value=v??'';$('remove').hidden=$('cancel').hidden=i<0;$('title').textContent=i<0?'إضافة بند':'تعديل البند';$('submit').textContent=i<0?'إضافة للميزانية':'حفظ التعديل';preview();if(i>=0)$('form').scrollIntoView({behavior:'smooth'})}
+function finish(){edit(-1);draw();window.scrollTo({top:0,behavior:'smooth'})}
+$('entry').oninput=preview;$('unit').onchange=preview;
+$('entry').onsubmit=e=>{e.preventDefault();let r=read();if(!valid(r))return alert('أدخل اسم البند وتحقق من الأرقام.');if(editing<0)data.rows.push(r);else data.rows[editing]=r;finish()};
+$('cancel').onclick=()=>edit(-1);$('remove').onclick=()=>{if(editing>=0&&confirm('حذف هذا البند وإعادة قيمته للميزانية؟')){data.rows.splice(editing,1);finish()}};
+$('budgetBtn').onclick=()=>{$('amount').value=data.budget;$('editBudget').showModal()};
+$('budgetForm').onsubmit=e=>{e.preventDefault();let b=parse($('amount').value);if(!(b>=.01&&b<=1e9))return alert('أدخل ميزانية موجبة');data.budget=Math.round(b*100)/100;$('editBudget').close();draw()};
+$('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='Majlis-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('restore').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!ok(d))throw Error();if(confirm('استبدال البيانات الحالية بالنسخة المختارة؟')){data=d;finish()}}catch{alert('النسخة غير صالحة')}e.target.value=''};
+draw()
+</script></html>
